@@ -1,0 +1,67 @@
+<% content_for :title, "#{@book.title} · Book Club" %>
+
+<div class="card mb-8">
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="text-3xl font-bold"><%= @book.title %></h1>
+      <p class="text-slate-500">by <%= link_to @book.author.name, @book.author, class: "text-indigo-700 hover:underline" %></p>
+    </div>
+    <div class="flex gap-2">
+      <% if policy(@book).update? %>
+        <%= link_to "Edit", edit_book_path(@book), class: "btn-secondary" %>
+      <% end %>
+      <% if policy(@book).destroy? %>
+        <%= button_to "Delete", @book, method: :delete, class: "btn-danger",
+              form: { data: { controller: "confirm", action: "submit->confirm#ask", confirm_message_value: "Delete “#{@book.title}”?" } } %>
+      <% end %>
+    </div>
+  </div>
+  <dl class="mt-4 grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
+    <div><dt class="text-slate-500">Genre</dt><dd><%= @book.genre || "–" %></dd></div>
+    <div><dt class="text-slate-500">Published</dt><dd><%= @book.published_on&.to_fs(:long) || "–" %></dd></div>
+    <div><dt class="text-slate-500">Pages</dt><dd><%= @book.pages || "–" %></dd></div>
+    <div><dt class="text-slate-500">Rating</dt><dd><%= render "shared/stars", rating: @book.average_rating %></dd></div>
+  </dl>
+  <% if @book.summary.present? %>
+    <div class="mt-4 text-slate-700"><%= simple_format @book.summary %></div>
+  <% end %>
+  <p class="mt-4 text-xs text-slate-400">Added by <%= @book.user.name %></p>
+</div>
+
+<h2 class="mb-4 text-xl font-semibold">Reviews (<%= @reviews.size %>)</h2>
+
+<% if @review && policy(@review).create? %>
+  <%= form_with model: [@book, @review], class: "card mb-6 space-y-3" do |f| %>
+    <div>
+      <%= f.label :rating, class: "label" %>
+      <%= f.select :rating, (1..5).map { |n| ["#{"★" * n} (#{n})", n] }.reverse, {}, class: "field" %>
+    </div>
+    <div>
+      <%= f.label :body, "Your thoughts", class: "label" %>
+      <%= f.text_area :body, rows: 3, class: "field" %>
+    </div>
+    <%= f.submit "Post review", class: "btn" %>
+  <% end %>
+<% elsif !user_signed_in? %>
+  <p class="mb-6 text-sm text-slate-500"><%= link_to "Sign in", new_user_session_path, class: "text-indigo-700 underline" %> to leave a review.</p>
+<% end %>
+
+<div class="space-y-4">
+  <% @reviews.each do |review| %>
+    <div class="card">
+      <div class="flex items-center justify-between">
+        <div>
+          <%= render "shared/stars", rating: review.rating %>
+          <span class="ml-2 text-sm text-slate-500"><%= review.user.name %> · <time data-controller="relative-time" datetime="<%= review.created_at.iso8601 %>"><%= review.created_at.to_date %></time></span>
+        </div>
+        <% if policy(review).destroy? %>
+          <%= button_to "Remove", book_review_path(@book, review), method: :delete, class: "text-sm text-red-600 hover:underline",
+                form: { data: { controller: "confirm", action: "submit->confirm#ask", confirm_message_value: "Remove your review?" } } %>
+        <% end %>
+      </div>
+      <% if review.body.present? %>
+        <p class="mt-2 text-slate-700"><%= review.body %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,41 @@
+<% content_for :title, "Books · Book Club" %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-3xl font-bold">Books</h1>
+  <%= link_to "Add a book", new_book_path, class: "btn" if policy(Book).create? %>
+</div>
+
+<%= search_form_for @q, class: "card mb-6 grid gap-4 md:grid-cols-4 items-end" do |f| %>
+  <div>
+    <%= f.label :title_or_author_name_cont, "Title or author", class: "label" %>
+    <%= f.search_field :title_or_author_name_cont, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :genre_eq, "Genre", class: "label" %>
+    <%= f.select :genre_eq, Book::GENRES, { include_blank: "Any" }, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :s, "Sort by", class: "label" %>
+    <%= f.select :s, [["Title", "title asc"], ["Newest", "published_on desc"], ["Oldest", "published_on asc"], ["Longest", "pages desc"]], {}, class: "field" %>
+  </div>
+  <div class="flex gap-2">
+    <%= f.submit "Filter", class: "btn" %>
+    <%= link_to "Reset", books_path, class: "btn-secondary" %>
+  </div>
+<% end %>
+
+<% if @books.any? %>
+  <div class="grid gap-4 md:grid-cols-3">
+    <% @books.each do |book| %>
+      <div class="card">
+        <%= link_to book.title, book, class: "text-lg font-semibold text-indigo-700 hover:underline" %>
+        <p class="text-sm text-slate-500">by <%= link_to book.author.name, book.author, class: "hover:underline" %></p>
+        <p class="mt-2 text-xs uppercase tracking-wide text-slate-400"><%= [book.genre, book.published_on&.year, (book.pages && "#{book.pages} pages")].compact.join(" · ") %></p>
+        <div class="mt-3"><%= render "shared/stars", rating: book.average_rating %></div>
+      </div>
+    <% end %>
+  </div>
+  <div class="mt-6"><%== @pagy.series_nav if @pagy.last > 1 %></div>
+<% else %>
+  <p class="text-slate-500">No books match your search.</p>
+<% end %>

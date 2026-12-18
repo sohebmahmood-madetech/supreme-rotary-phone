@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "tom-select/dist/css/tom-select.css";
+
+@source "../../views";
+@source "../../javascript";
+@source "../../helpers";
+
+@layer components {
+  .btn { @apply inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500; }
+  .btn-secondary { @apply inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50; }
+  .btn-danger { @apply inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500; }
+  .card { @apply rounded-lg bg-white p-5 shadow-sm ring-1 ring-slate-200; }
+  .field { @apply mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500; }
+  .label { @apply block text-sm font-medium text-slate-700; }
+
+  .pagy { @apply flex gap-1 text-sm; }
+  .pagy a { @apply rounded px-3 py-1 ring-1 ring-slate-300 text-slate-700 hover:bg-slate-100; }
+  .pagy a[aria-current="page"] { @apply bg-indigo-600 text-white ring-indigo-600; }
+  .pagy a:not([href]) { @apply text-slate-400 cursor-default hover:bg-transparent; }
+}

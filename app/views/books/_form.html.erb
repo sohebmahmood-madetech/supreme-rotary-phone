@@ -1,0 +1,34 @@
+<%= form_with model: book, class: "card space-y-4" do |f| %>
+  <%= render "shared/errors", record: book %>
+  <div>
+    <%= f.label :title, class: "label" %>
+    <%= f.text_field :title, class: "field" %>
+  </div>
+  <div>
+    <%= f.label :author_id, class: "label" %>
+    <%= f.collection_select :author_id, Author.order(:name), :id, :name, { prompt: "Choose an author" }, data: { controller: "tom-select" } %>
+    <p class="mt-1 text-xs text-slate-500">Not listed? <%= link_to "Add an author", new_author_path, class: "underline" %> first.</p>
+  </div>
+  <div class="grid gap-4 md:grid-cols-3">
+    <div>
+      <%= f.label :genre, class: "label" %>
+      <%= f.select :genre, Book::GENRES, { include_blank: true }, class: "field" %>
+    </div>
+    <div>
+      <%= f.label :published_on, class: "label" %>
+      <%= f.date_field :published_on, class: "field" %>
+    </div>
+    <div>
+      <%= f.label :pages, class: "label" %>
+      <%= f.number_field :pages, min: 1, class: "field" %>
+    </div>
+  </div>
+  <div>
+    <%= f.label :summary, class: "label" %>
+    <%= f.text_area :summary, rows: 5, class: "field" %>
+  </div>
+  <div class="flex gap-2">
+    <%= f.submit class: "btn" %>
+    <%= link_to "Cancel", book.persisted? ? book : books_path, class: "btn-secondary" %>
+  </div>
+<% end %>

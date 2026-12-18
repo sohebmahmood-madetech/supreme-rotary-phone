@@ -1,0 +1,3 @@
+<% content_for :title, "Edit #{@book.title} · Book Club" %>
+<h1 class="mb-6 text-3xl font-bold">Edit “<%= @book.title %>”</h1>
+<%= render "form", book: @book %>

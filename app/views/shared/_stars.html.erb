@@ -1,0 +1,5 @@
+<% if rating %>
+  <span class="text-amber-500" title="<%= rating %> out of 5"><%= "★" * rating.round %><span class="text-slate-300"><%= "★" * (5 - rating.round) %></span></span>
+<% else %>
+  <span class="text-sm text-slate-400">No reviews yet</span>
+<% end %>

@@ -1,0 +1,5 @@
+<% { notice: "bg-green-50 text-green-800 ring-green-200", alert: "bg-red-50 text-red-800 ring-red-200" }.each do |type, classes| %>
+  <% if flash[type].present? %>
+    <div class="mb-6 rounded-md px-4 py-3 text-sm ring-1 <%= classes %>"><%= flash[type] %></div>
+  <% end %>
+<% end %>

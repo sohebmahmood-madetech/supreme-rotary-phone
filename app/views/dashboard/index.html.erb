@@ -1,0 +1,63 @@
+<% content_for :title, "Dashboard · Book Club" %>
+
+<h1 class="mb-6 text-3xl font-bold">Dashboard</h1>
+
+<div class="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+  <% { "Books" => @stats[:books], "Authors" => @stats[:authors], "Reviews" => @stats[:reviews], "Avg rating" => @stats[:average_rating] || "–" }.each do |label, value| %>
+    <div class="card">
+      <div class="text-sm text-slate-500"><%= label %></div>
+      <div class="text-3xl font-semibold"><%= value %></div>
+    </div>
+  <% end %>
+</div>
+
+<div class="card mb-8" data-controller="live-search" data-live-search-url-value="<%= api_v1_books_path %>">
+  <label for="live-search" class="label">Quick search</label>
+  <input id="live-search" type="search" placeholder="Search titles or authors…" autocomplete="off" class="field"
+         data-live-search-target="input" data-action="input->live-search#search">
+  <p class="mt-2 text-xs text-slate-500" data-live-search-target="status"></p>
+  <ul class="divide-y divide-slate-100" data-live-search-target="results"></ul>
+</div>
+
+<div class="mb-8 grid gap-6 md:grid-cols-3">
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Books by genre</h2>
+    <div class="h-64"><canvas data-controller="chart" data-chart-url-value="<%= api_v1_stats_path %>" data-chart-key-value="genres" data-chart-type-value="doughnut"></canvas></div>
+  </div>
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Rating distribution</h2>
+    <div class="h-64"><canvas data-controller="chart" data-chart-url-value="<%= api_v1_stats_path %>" data-chart-key-value="ratings" data-chart-label-value="Reviews"></canvas></div>
+  </div>
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Books published per year</h2>
+    <div class="h-64"><canvas data-controller="chart" data-chart-url-value="<%= api_v1_stats_path %>" data-chart-key-value="per_year" data-chart-type-value="line" data-chart-label-value="Books"></canvas></div>
+  </div>
+</div>
+
+<div class="grid gap-6 md:grid-cols-2">
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Top rated</h2>
+    <ol class="space-y-2">
+      <% @top_books.each do |book| %>
+        <li class="flex justify-between">
+          <span><%= link_to book.title, book, class: "font-medium text-indigo-700 hover:underline" %> <span class="text-sm text-slate-500">(<%= book[:reviews_count] %> reviews)</span></span>
+          <%= render "shared/stars", rating: book.average_rating %>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+  <div class="card">
+    <h2 class="mb-3 font-semibold">Latest reviews</h2>
+    <ul class="space-y-3">
+      <% @recent_reviews.each do |review| %>
+        <li>
+          <div class="flex justify-between">
+            <%= link_to review.book.title, review.book, class: "font-medium text-indigo-700 hover:underline" %>
+            <%= render "shared/stars", rating: review.rating %>
+          </div>
+          <p class="text-sm text-slate-500"><%= review.user.name %> · <time data-controller="relative-time" datetime="<%= review.created_at.iso8601 %>"><%= review.created_at.to_date %></time></p>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>
